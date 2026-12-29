@@ -7,6 +7,35 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 export const DEFAULT_APP_NAME = "Grok App";
+/** Base path the app is mounted under. Keep in sync with vite.config.ts. */
+export const APP_BASE_PATH = "/aeo";
+
+/** Prefix a root-absolute public path with APP_BASE_PATH (idempotent). */
+export function withAppBase(path) {
+  const value = String(path ?? "");
+  const abs = value.startsWith("/") ? value : `/${value}`;
+  if (abs === APP_BASE_PATH || abs.startsWith(`${APP_BASE_PATH}/`)) return abs;
+  return abs === "/" ? APP_BASE_PATH : `${APP_BASE_PATH}${abs}`;
+}
+
+/** Strip APP_BASE_PATH from a request pathname. */
+export function withoutAppBase(path) {
+  const value = String(path ?? "");
+  if (value === APP_BASE_PATH) return "/";
+  return value.startsWith(`${APP_BASE_PATH}/`) ? value.slice(APP_BASE_PATH.length) : value;
+}
+
+/**
+ * Redirect target for a request outside the base path (old root URLs such as
+ * "/" or "/pricing"), or "" when the request is already under APP_BASE_PATH.
+ */
+export function legacyPathRedirect(pathname, search = "") {
+  const value = String(pathname ?? "/");
+  if (value === APP_BASE_PATH || value.startsWith(`${APP_BASE_PATH}/`)) return "";
+  if (value.startsWith("/_vercel/")) return "";
+  return `${withAppBase(value)}${search}`;
+}
+
 export const OG_SERVICE_URL_DEFAULT = "https://og.grok.me";
 export const OG_SITE_REL_PATH = "src/lib/og/site.json";
 
@@ -126,7 +155,7 @@ export function isInstallQuery(url) {
 
 /** Paths that can carry an app document (vs assets / API / internals). */
 export function isDocumentPath(pathname) {
-  const path = String(pathname ?? "");
+  const path = withoutAppBase(pathname);
   return (
     !path.startsWith("/__grok/") &&
     !path.startsWith("/api/") &&
@@ -163,15 +192,15 @@ export function renderWebManifest(hostHeader) {
     {
       name,
       short_name: name,
-      id: "/",
-      start_url: "/",
-      scope: "/",
+      id: APP_BASE_PATH,
+      start_url: APP_BASE_PATH,
+      scope: APP_BASE_PATH,
       display: "standalone",
       background_color: "#000000",
       theme_color: "#000000",
       icons: [
         {
-          src: "/__grok/icon-180.png",
+          src: withAppBase("/__grok/icon-180.png"),
           sizes: "180x180",
           type: "image/png",
         },
@@ -186,8 +215,8 @@ export function grokPwaHeadTags(appName = DEFAULT_APP_NAME) {
   return [
     // Standalone display comes from the manifest ("display": "standalone");
     // the legacy *-web-app-capable metas it replaces are deliberately absent.
-    ["manifest", '<link rel="manifest" href="/__grok/manifest.webmanifest">'],
-    ["apple-touch-icon", '<link rel="apple-touch-icon" href="/__grok/icon-180.png">'],
+    ["manifest", `<link rel="manifest" href="${withAppBase("/__grok/manifest.webmanifest")}">`],
+    ["apple-touch-icon", `<link rel="apple-touch-icon" href="${withAppBase("/__grok/icon-180.png")}">`],
     [
       "apple-mobile-web-app-title",
       `<meta name="apple-mobile-web-app-title" content="${escapeHtml(appName)}">`,
@@ -357,7 +386,7 @@ export function grokOgHeadTags({
     const asset = resolveOgCardAsset(site, cwd);
     const custom = Boolean(asset);
     let image = custom
-      ? `https://${publicHost}${asset.startsWith("/") ? asset : `/${asset}`}`
+      ? `https://${publicHost}${withAppBase(asset)}`
       : `${ogServiceUrl()}/v1/card.png?host=${encodeURIComponent(publicHost)}&title=${encodeURIComponent(title)}`;
     const color = !custom ? placeholderCardColor(site) : "";
     if (color) image += `&color=${encodeURIComponent(color)}`;
@@ -366,7 +395,7 @@ export function grokOgHeadTags({
     tags.push(`<meta property="og:image:height" content="630">`);
     const banner = String(site.banner ?? "").trim();
     if (banner) {
-      const bannerUrl = `https://${publicHost}${banner.startsWith("/") ? banner : `/${banner}`}`;
+      const bannerUrl = `https://${publicHost}${withAppBase(banner)}`;
       tags.push(`<meta property="x:game:image" content="${escapeHtml(bannerUrl)}">`);
       tags.push(`<meta property="x:game:image:width" content="1200">`);
       tags.push(`<meta property="x:game:image:height" content="264">`);
@@ -436,8 +465,8 @@ export function injectGrokPwaHead(html, ctx = {}) {
 
   const missing = grokPwaHeadTags(appName)
     .filter(([key]) => {
-      if (key === "manifest") return !next.includes('href="/__grok/manifest.webmanifest"');
-      if (key === "apple-touch-icon") return !next.includes('href="/__grok/icon-180.png"');
+      if (key === "manifest") return !next.includes(`href="${withAppBase("/__grok/manifest.webmanifest")}"`);
+      if (key === "apple-touch-icon") return !next.includes(`href="${withAppBase("/__grok/icon-180.png")}"`);
       return !next.includes(`name="${key}"`);
     })
     .map(([, tag]) => tag);

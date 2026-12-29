@@ -78,3 +78,8 @@ export declare function createHeadInjector(ctx?: GrokHeadContext): {
   push(chunk: Uint8Array | string): Uint8Array[];
   flush(): Uint8Array[];
 };
+
+export declare const APP_BASE_PATH: string;
+export declare function withAppBase(path: string | null | undefined): string;
+export declare function withoutAppBase(path: string | null | undefined): string;
+export declare function legacyPathRedirect(pathname: string | null | undefined, search?: string): string;
