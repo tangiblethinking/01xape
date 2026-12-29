@@ -9,7 +9,6 @@ import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { SiteShell } from "@/components/layout/SiteShell";
 import { ThemeProvider } from "@/lib/theme";
 import { SITE } from "@/lib/site";
-import { withBase } from "@/lib/base-path";
 import appCss from "../styles.css?url";
 
 const THEME_BOOT = `(function(){try{var t=localStorage.getItem("apex-theme");if(t==="light"){document.documentElement.classList.remove("dark");document.documentElement.classList.add("light");document.documentElement.style.colorScheme="light";}else{document.documentElement.classList.add("dark");document.documentElement.classList.remove("light");document.documentElement.style.colorScheme="dark";}}catch(e){document.documentElement.classList.add("dark");}})();`;
@@ -26,10 +25,10 @@ export const Route = createRootRoute({
       { name: "application-name", content: SITE.name },
     ],
     links: [
-      { rel: "icon", type: "image/svg+xml", href: withBase("/favicon.svg") },
+      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "stylesheet", href: appCss },
-      { rel: "manifest", href: withBase("/__grok/manifest.webmanifest") },
-      { rel: "apple-touch-icon", href: withBase("/__grok/icon-180.png") },
+      { rel: "manifest", href: "/__grok/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -77,13 +76,13 @@ function NotFound() {
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <a
-            href={withBase("/")}
+            href="/"
             className="inline-flex h-12 items-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground"
           >
             Home
           </a>
           <a
-            href={withBase("/audit")}
+            href="/audit"
             className="glass inline-flex h-12 items-center rounded-full px-6 text-sm font-medium"
           >
             Discovery Audit

@@ -1,7 +1,7 @@
 export const SITE = {
   name: "APE X",
   domain: "uxapex.com",
-  url: "https://uxapex.com/aeo",
+  url: "https://uxapex.com",
   email: "hello@uxapex.com",
   founder: {
     name: "Christopher Kenreigh",

@@ -146,8 +146,6 @@ function authPopupPlugin(): Plugin {
 // The dev server starts once `src/router.tsx` and `src/routes/` exist — see
 // AGENTS.md § "First scaffold".
 export default defineConfig(({ command, isPreview }) => ({
-  // Served under uxapex.com/aeo. src/router.tsx mounts routes there.
-  base: "/aeo/",
   server: {
     host: "0.0.0.0",
     port: 8080,
@@ -168,17 +166,11 @@ export default defineConfig(({ command, isPreview }) => ({
     // PWA head + ?install=1 tutorial page; runs before Start/Nitro.
     grokPwaPlugin(),
     tailwindcss(),
-    tanstackStart({
-      // Routing is mounted by the rewrite in src/router.tsx.
-      router: { basepath: "/" },
-      serverFns: { base: "/aeo/_serverFn" },
-    }),
+    tanstackStart(),
     ...(command === "build" || isPreview
       ? [
           nitro({
             preset: "vercel",
-            // Emits static assets under /aeo and mounts the server there.
-            baseURL: "/aeo/",
             // Auto-registers server/middleware/* (the PWA install page +
             // manifest + head-tag middleware). Nitro v3 defaults serverDir to
             // false, so removing this silently unwires /?install=1 on deploys.

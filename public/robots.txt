@@ -22,4 +22,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://uxapex.com/aeo/sitemap.xml
+Sitemap: https://uxapex.com/sitemap.xml

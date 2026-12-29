@@ -15,7 +15,6 @@ import {
   isInstallQuery,
   renderInstallPageHtml,
   renderWebManifest,
-  withAppBase,
   snapshotOgIdentity,
 } from "./grok-pwa-shared.mjs";
 
@@ -53,10 +52,7 @@ function serveGrokPwa(middlewares) {
       return;
     }
 
-    if (
-      pathOnly === withAppBase("/__grok/manifest.webmanifest") ||
-      pathOnly === withAppBase("/__grok/manifest.json")
-    ) {
+    if (pathOnly === "/__grok/manifest.webmanifest" || pathOnly === "/__grok/manifest.json") {
       const body = Buffer.from(renderWebManifest(requestHost(req)), "utf8");
       res.statusCode = 200;
       res.setHeader("content-type", "application/manifest+json; charset=utf-8");

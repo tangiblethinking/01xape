@@ -23,8 +23,6 @@ import {
   isInstallQuery,
   renderInstallPageHtml,
   renderWebManifest,
-  withAppBase,
-  legacyPathRedirect,
 } from "../../scripts/grok-pwa-shared.mjs";
 
 interface GrokPwaEvent {
@@ -67,21 +65,12 @@ export default async function grokPwaMiddleware(
   next: () => unknown | Promise<unknown>,
 ): Promise<unknown> {
   const method = (event.req.method ?? "GET").toUpperCase();
-  if (method === "GET" || method === "HEAD") {
-    const target = legacyPathRedirect(event.url.pathname, event.url.search);
-    if (target) {
-      return new Response(null, { status: 307, headers: { location: target } });
-    }
-  }
   if (method !== "GET") return next();
 
   const path = event.url.pathname;
   const urlWithQuery = path + event.url.search;
 
-  if (
-    path === withAppBase("/__grok/manifest.webmanifest") ||
-    path === withAppBase("/__grok/manifest.json")
-  ) {
+  if (path === "/__grok/manifest.webmanifest" || path === "/__grok/manifest.json") {
     return new Response(renderWebManifest(requestHost(event)), {
       headers: {
         "content-type": "application/manifest+json; charset=utf-8",
