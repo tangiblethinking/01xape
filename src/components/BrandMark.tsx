@@ -1,12 +1,13 @@
 import { cn } from "@/lib/utils";
+import { withBase } from "@/lib/base-path";
 
 type MarkVariant = "icon" | "x" | "wordmark" | "lockup";
 
 const SRC: Record<MarkVariant, string> = {
-  icon: "/brand/mascot.png",
-  x: "/brand/logo-x.png",
-  wordmark: "/brand/logo-wordmark.png",
-  lockup: "/brand/logo-mascot.png",
+  icon: withBase("/brand/mascot.png"),
+  x: withBase("/brand/logo-x.png"),
+  wordmark: withBase("/brand/logo-wordmark.png"),
+  lockup: withBase("/brand/logo-mascot.png"),
 };
 
 const RATIO: Record<MarkVariant, string> = {

@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/base-path";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
@@ -71,8 +72,8 @@ function Home() {
       <section className="relative overflow-hidden px-5 pt-4 pb-16 sm:px-8 sm:pt-8 sm:pb-24">
         <BrandMark variant="x" className="pointer-events-none absolute top-8 -left-4 h-40 w-28 opacity-20 sm:h-56 sm:w-40" alt="" />
         <div className="relative mx-auto max-w-6xl">
-          <img src="/brand/mascot-cinematic-light.png" alt="" aria-hidden="true" className="mask-fade-left pointer-events-none absolute top-[-4.5rem] left-[min(36rem,52%)] hidden h-[44rem] w-auto max-w-none sm:block dark:hidden" />
-          <img src="/brand/mascot-cinematic.jpg" alt="" aria-hidden="true" className="mask-fade-left pointer-events-none absolute top-[-4.5rem] left-[min(36rem,52%)] hidden h-[44rem] w-auto max-w-none brightness-125 contrast-125 mix-blend-screen dark:sm:block" />
+          <img src={withBase("/brand/mascot-cinematic-light.png")} alt="" aria-hidden="true" className="mask-fade-left pointer-events-none absolute top-[-4.5rem] left-[min(36rem,52%)] hidden h-[44rem] w-auto max-w-none sm:block dark:hidden" />
+          <img src={withBase("/brand/mascot-cinematic.jpg")} alt="" aria-hidden="true" className="mask-fade-left pointer-events-none absolute top-[-4.5rem] left-[min(36rem,52%)] hidden h-[44rem] w-auto max-w-none brightness-125 contrast-125 mix-blend-screen dark:sm:block" />
           <p className="reveal text-xs font-medium tracking-[0.22em] text-muted uppercase">{kicker}</p>
           <h1 className="reveal reveal-d1 mt-5 max-w-5xl font-display text-[2.35rem] leading-[1.16] font-extrabold tracking-[-0.012em] sm:text-6xl lg:text-7xl">{headline}</h1>
           <p className="reveal reveal-d2 mt-6 max-w-xl text-lg text-muted sm:text-xl">{subhead}</p>
